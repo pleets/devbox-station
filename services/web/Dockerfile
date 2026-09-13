@@ -2,6 +2,8 @@ ARG PHP_VERSION=8.4
 
 FROM php:${PHP_VERSION}-apache
 
+ENV PHP_INI_SCAN_DIR /usr/local/etc/php/conf.d:/usr/local/etc/php/conf.host.d
+
 COPY --from=composer /usr/bin/composer /usr/bin/composer
 
 ARG NODE_VERSION=24
