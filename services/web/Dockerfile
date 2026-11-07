@@ -4,6 +4,13 @@ FROM php:${PHP_VERSION}-apache
 
 ENV PHP_INI_SCAN_DIR /usr/local/etc/php/conf.d:/usr/local/etc/php/conf.host.d
 
+# `service apache2 start` launches Apache with `env -i`, which drops Docker
+# environment variables. Without this export, mod_php scans only the compiled-in
+# directory (/usr/local/etc/php/conf.d) and never loads host-mounted ini files
+# such as conf.host.d/xdebug.ini. The CLI is unaffected because it keeps
+# PHP_INI_SCAN_DIR from the container environment.
+RUN printf '\n# Keep host-mounted PHP ini files visible to mod_php\nexport PHP_INI_SCAN_DIR="%s"\n' "$PHP_INI_SCAN_DIR" >> /etc/apache2/envvars
+
 COPY --from=composer /usr/bin/composer /usr/bin/composer
 
 ARG NODE_VERSION=24
@@ -114,6 +121,29 @@ RUN useradd -u ${PUID} -g www-data -m appuser
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
+
+#---------------------
+# Xdebug Installation
+#---------------------
+# refer to https://xdebug.org/docs/compat
+# normalizae PHP version to major.minor format for xdebug version selection
+RUN PHP_SHORT_VERSION=$(php -r "echo PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION;") \
+    && \
+    case "$PHP_SHORT_VERSION" in \
+        "7.4" | "8.0" | "8.1") \
+            XDEBUG_VERSION="xdebug-3.2.0" \
+            ;; \
+        "8.2" | "8.3" | "8.4" | "8.5") \
+            XDEBUG_VERSION="xdebug-3.5.0" \
+            ;; \
+        *) \
+            XDEBUG_VERSION="xdebug" \
+            ;; \
+    esac \
+    && echo "${XDEBUG_VERSION}" > /opt/xdebug_version
+
+RUN pecl install $(cat /opt/xdebug_version)
+RUN mkdir -p /var/tmp/xdebug
 
 USER appuser
 

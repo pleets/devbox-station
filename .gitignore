@@ -3,3 +3,4 @@
 user/data/redis/*.rdb
 user/vhosts/*.conf
 user/mysql.conf.d/*.cnf
+docker-compose.override.yml

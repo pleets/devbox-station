@@ -1,0 +1,18 @@
+;zend_extension = xdebug
+xdebug.mode = off
+
+; For lima on MacOS, use the VM's IP address.
+; xdebug.client_host = 192.168.5.2
+
+xdebug.client_host = host.docker.internal
+xdebug.client_port = 9005
+xdebug.discover_client_host = 1
+xdebug.start_with_request = yes
+xdebug.log = /var/tmp/xdebug/xdebug.log
+xdebug.output_dir = /var/tmp/xdebug
+
+; ------------------------------------
+; Color var_dumps when in CLI
+xdebug.cli_color = 1
+; ------------------------------------
+
