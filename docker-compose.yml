@@ -82,6 +82,43 @@ services:
         aliases:
           - redis_store
 
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    environment:
+      MP_MAX_MESSAGES: "5000"
+    ports:
+      - ${WEB_HOSTNAME:-127.0.0.1}:1025:1025
+      - ${WEB_HOSTNAME:-127.0.0.1}:8025:8025
+    networks:
+      app_network:
+        ipv4_address: ${WEB_IPV4_NETWORK:-172.25.2}.14
+        aliases:
+          - mail
+
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: livekit
+    command:
+      [
+        "--dev",
+        "--bind",
+        "0.0.0.0",
+        "--node-ip",
+        "127.0.0.1",
+        "--keys",
+        "devkey: dev-livekit-secret-0123456789",
+      ]
+    ports:
+      - ${WEB_HOSTNAME:-127.0.0.1}:7880:7880
+      - ${WEB_HOSTNAME:-127.0.0.1}:7881:7881
+      - ${WEB_HOSTNAME:-127.0.0.1}:7882:7882/udp
+    networks:
+      app_network:
+        ipv4_address: ${WEB_IPV4_NETWORK:-172.25.2}.16
+        aliases:
+          - webrtc
+
 volumes:
   data:
     driver: local

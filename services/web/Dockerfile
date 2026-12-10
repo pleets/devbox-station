@@ -91,6 +91,9 @@ RUN docker-php-ext-install xml zip
 
 RUN pecl install redis && docker-php-ext-enable redis
 
+# Laravel Reverb needs the CLI pcntl extension
+RUN docker-php-ext-install pcntl
+
 # Create the directory for nvm
 RUN mkdir -p /opt/nvm
 

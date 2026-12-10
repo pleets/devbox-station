@@ -12,7 +12,7 @@ shell:
 	docker exec -it -u appuser web_app /bin/bash -l
 
 shell-root:
-	docker exec -it web_app /bin/bash
+	docker exec -it -u root web_app /bin/bash
 
 refresh:
 	docker compose up --detach --build --force-recreate
